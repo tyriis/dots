@@ -51,5 +51,10 @@
 [credential "https://github.com"]
   helper = !/home/nils/.local/share/mise/shims/gh auth git-credential
 
+[credential "https://git.techtales.io"]
+  # token comes from the Forgejo CLI store; rotate with `fj auth login`
+  helper =
+  helper = "!f() { echo username=oauth2; echo password=$(/usr/bin/jq -r '.hosts[\"git.techtales.io\"].token' \"$HOME/.local/share/forgejo-cli/keys.json\"); }; f"
+
 [credential "https://gist.github.com"]
   helper = !/home/nils/.local/share/mise/shims/gh auth git-credential
