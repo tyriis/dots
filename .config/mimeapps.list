@@ -1,4 +1,3 @@
-
 [Default Applications]
 x-scheme-handler/discord=vesktop.desktop
 x-scheme-handler/http=google-chrome.desktop
@@ -10,3 +9,7 @@ application/xml=google-chrome.desktop
 application/rdf+xml=google-chrome.desktop
 x-scheme-handler/about=google-chrome.desktop
 x-scheme-handler/unknown=google-chrome.desktop
+x-scheme-handler/openchamber=openchamber.desktop
+
+[Added Associations]
+x-scheme-handler/openchamber=openchamber.desktop;
