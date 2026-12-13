@@ -107,7 +107,9 @@
             "output": ["text"],
             "reasoning": { "supported": true },
           },
-          "limit": { "context": 262144, "output": 64000 },
+          // Backend-verified 2026-12-13: gateway rejects >409600 input tokens
+          // ("maximum context length is 409600 tokens").
+          "limit": { "context": 409600, "output": 64000 },
           "cost": { "input": 0.15, "output": 0.47, "cache": { "read": 0.016, "write": 0.2 } },
           // Base (no-variant) requests — OpenChamber's "default" — run medium
           // instead of the gateway's xhigh default.
