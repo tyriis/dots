@@ -33,7 +33,9 @@
     },
   },
   "lsp": true,
-  "small_model": "techtales/qwen3.8-flash-next-low",
+  // -low variant misbehaves for short tasks (titles etc.) — use the normal
+  // flash-next (runs medium effort by default).
+  "small_model": "techtales/qwen3.8-flash-next",
   "permission": {
     "*": "ask",
     "read": {
