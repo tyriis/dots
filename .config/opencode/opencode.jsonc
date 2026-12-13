@@ -33,7 +33,9 @@
     },
   },
   "lsp": true,
-  "small_model": "techtales/qwen3.8-flash-next-low",
+  // -low variant misbehaves for short tasks (titles etc.) — use the normal
+  // flash-next (runs medium effort by default).
+  "small_model": "techtales/qwen3.8-flash-next",
   "permission": {
     "*": "ask",
     "read": {
@@ -130,6 +132,31 @@
           "variants": {
             "low": { "reasoningEffort": "low" },
             "medium": { "reasoningEffort": "medium" },
+            "xhigh": { "reasoningEffort": "xhigh" },
+          },
+        },
+        // Served by the 3090 Strata lane (qwen4-gsq). Verified live 2026-12-13:
+        // tool calls, reasoning_content, vision (solid-color image ID'd),
+        // 256K locked ctx.
+        "qwen4-35b-a3b-gsq-rco": {
+          "name": "Qwen4 35B A3B GSQ-RCO",
+          "attachment": true,
+          "modalities": { "input": ["text", "image"], "output": ["text"] },
+          "tool_call": true,
+          "reasoning": true,
+          "temperature": true,
+          "limit": { "context": 262144, "output": 32768 },
+          "cost": { "input": 0.24, "output": 1.8, "cache_read": 0.216, "cache_write": 0 },
+          // Base (no-variant) requests run high — the model's default tier.
+          "options": { "reasoningEffort": "high" },
+          // Gateway accepts reasoning_effort: xhigh | high (default) | low | off.
+          // xhigh = max quality, high = everyday, low = fast/minimal thinking,
+          // off = no thinking. 'medium' is not a valid value — mapped to high.
+          "variants": {
+            "off": { "reasoningEffort": "off" },
+            "low": { "reasoningEffort": "low" },
+            "medium": { "reasoningEffort": "high" },
+            "high": { "reasoningEffort": "high" },
             "xhigh": { "reasoningEffort": "xhigh" },
           },
         },
