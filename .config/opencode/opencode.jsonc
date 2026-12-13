@@ -1,12 +1,8 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "default_agent": "orchestrator",
-  "agent": {
-    // "build": { "disable": true },
-    // "plan": { "disable": true }
-  },
-  "autoupdate": "notify",
-  "plugin": [
+  "update": "notify",
+  "plugins": [
     "superpowers@git+https://github.com/obra/superpowers.git",
     "oh-my-opencode-slim",
     // "@upstash/context7-opencode",
@@ -14,168 +10,149 @@
     // "opencode-skill-creator",
   ],
   "mcp": {
-    "context7": {
-      "type": "remote",
-      "url": "https://mcp.context7.com/mcp",
-      "enabled": true,
-      "headers": {
-        "Authorization": "Bearer {file:~/secrets/opencode-ctx7-token}",
+    "servers": {
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp",
+        "headers": {
+          "Authorization": "Bearer {file:~/secrets/opencode-ctx7-token}",
+        },
       },
-    },
-    "home-assistant": {
-      "enabled": true,
-      "type": "remote",
-      "url": "https://hass.techtales.io/api/mcp",
-      "oauth": {
-        "clientId": "http://localhost:19876",
-        "redirectUri": "http://localhost:19876/mcp/oauth/callback",
+      "home-assistant": {
+        "type": "remote",
+        "url": "https://hass.techtales.io/api/mcp",
+        "oauth": {
+          "client_id": "http://localhost:19876",
+          "redirect_uri": "http://localhost:19876/mcp/oauth/callback",
+        },
       },
     },
   },
   "lsp": true,
-  // -low variant misbehaves for short tasks (titles etc.) — use the normal
-  // flash-next (runs medium effort by default).
-  "small_model": "techtales/qwen3.8-flash-next",
-  "permission": {
-    "*": "ask",
-    "read": {
-      "*": "allow",
-      "*.config/gh/config.yml*": "ask",
-      "*.env": "ask",
-      "*.env.*": "ask",
-      "*.env.example": "allow",
-      "*secret*": "ask",
-      "*external-secret.yaml": "allow",
-      "documents/obsidian*": "allow",
+  "agents": {
+    // "build": { "disabled": true },
+    // "plan": { "disabled": true },
+    // Titles used to ride small_model on the -low variant, which never worked
+    // properly. qwen3.8-flash-next with reasoning 'none' (gateway-verified:
+    // request returns no reasoning_content) is the title model now.
+    "title": {
+      "model": {
+        "providerID": "techtales",
+        "model": "qwen3.8-flash-next",
+        "variant": "none",
+      },
     },
-    "edit": "allow",
-    "bash": {
-      "*": "allow",
-      "gh pr list*": "allow",
-      "gh pr diff*": "allow",
-      "gh search prs*": "allow",
-      "gh pr view*": "allow",
-      "gh release list*": "allow",
-      "git add *": "allow",
-      "git status *": "allow",
-      "git diff *": "allow",
-      "git log *": "allow",
-      "git branch *": "allow",
-      "yamllint *": "allow",
-      "kubectl config current-context*": "allow",
-      "kubectl get pod*": "allow",
-      "kubectl describe pod*": "allow",
-      "kubectl logs*": "allow",
-      "kubectl get helmreleases*": "allow",
-      "*.config/gh/config.yml*": "ask",
-      "*secret*": "ask",
-      "gh pr comment*": "ask",
-      "kubectl get secret*": "ask",
-      "sudo *": "deny",
-      "sudo*": "deny",
-    },
-    "glob": "allow",
-    "grep": "allow",
-    "task": "allow",
-    "skill": "allow",
-    "todowrite": "allow",
-    "lsp": "allow",
-    "question": "allow",
-    "webfetch": "allow",
-    "websearch": "allow",
-    "external_directory": {
-      "*": "ask",
-      "/tmp/opencode": "allow",
-      "/tmp/opencode/**": "allow",
-      "/home/nils/documents/obsidian/knowledge": "allow",
-      "/home/nils/documents/obsidian/knowledge/**": "allow",
-    },
-    "doom_loop": "ask",
   },
-  // V2 permission rules, merged after the deprecated `permission` object.
-  // Last match wins; the allows below override the catch-all ask.
+  // Ordered ruleset (new format): last match wins. Catch-all first, then
+  // broad allows, then specific asks, then the sudo deny. (Merged from the
+  // old `permission` object + the v2 `permissions` array.)
   "permissions": [
+    { "action": "*", "resource": "*", "effect": "ask" },
+    { "action": "edit", "resource": "*", "effect": "allow" },
+    { "action": "read", "resource": "*", "effect": "allow" },
+    { "action": "read", "resource": "*.env.example", "effect": "allow" },
+    { "action": "read", "resource": "*external-secret.yaml", "effect": "allow" },
+    { "action": "read", "resource": "documents/obsidian*", "effect": "allow" },
+    { "action": "read", "resource": "*.config/gh/config.yml*", "effect": "ask" },
+    { "action": "read", "resource": "*.env", "effect": "ask" },
+    { "action": "read", "resource": "*.env.*", "effect": "ask" },
+    { "action": "read", "resource": "*secret*", "effect": "ask" },
+    { "action": "bash", "resource": "*", "effect": "allow" },
+    { "action": "bash", "resource": "*.config/gh/config.yml*", "effect": "ask" },
+    { "action": "bash", "resource": "*secret*", "effect": "ask" },
+    { "action": "bash", "resource": "gh pr comment*", "effect": "ask" },
+    { "action": "bash", "resource": "kubectl get secret*", "effect": "ask" },
+    { "action": "bash", "resource": "sudo *", "effect": "deny" },
+    { "action": "bash", "resource": "sudo*", "effect": "deny" },
+    { "action": "glob", "resource": "*", "effect": "allow" },
+    { "action": "grep", "resource": "*", "effect": "allow" },
+    { "action": "task", "resource": "*", "effect": "allow" },
+    { "action": "skill", "resource": "*", "effect": "allow" },
+    { "action": "todowrite", "resource": "*", "effect": "allow" },
+    { "action": "lsp", "resource": "*", "effect": "allow" },
+    { "action": "question", "resource": "*", "effect": "allow" },
+    { "action": "webfetch", "resource": "*", "effect": "allow" },
+    { "action": "websearch", "resource": "*", "effect": "allow" },
+    { "action": "doom_loop", "resource": "*", "effect": "ask" },
     // Restore the external-directory prompt upstream removed in PR #53585
-    // (shipped in v2.0.25). Keep in sync with the v1 block above.
+    // (shipped in v2.0.25).
     { "action": "external_directory", "resource": "*", "effect": "ask" },
+    { "action": "external_directory", "resource": "/tmp/opencode", "effect": "allow" },
+    { "action": "external_directory", "resource": "/tmp/opencode/**", "effect": "allow" },
     { "action": "external_directory", "resource": "/tmp/opencode/*", "effect": "allow" },
     { "action": "external_directory", "resource": "~/research/*", "effect": "allow" },
-    { "action": "external_directory", "resource": "~/documents/obsidian/knowledge/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "/home/nils/documents/obsidian/knowledge", "effect": "allow" },
+    { "action": "external_directory", "resource": "/home/nils/documents/obsidian/knowledge/**", "effect": "allow" },
+    { "action": "external_directory", "resource": "/home/nils/documents/obsidian/knowledge/*", "effect": "allow" },
     // opencode materialises git+ plugins (superpowers et al.) under
     // ~/.cache/opencode/ and reads their skill files at runtime; without
     // this rule every skill load trips the catch-all ask.
     { "action": "external_directory", "resource": "~/.cache/opencode/*", "effect": "allow" },
   ],
-  "provider": {
+  "providers": {
     "techtales": {
-      "npm": "@ai-sdk/openai-compatible",
       "name": "techtales",
-      "options": {
+      "package": "@ai-sdk/openai-compatible",
+      "settings": {
         "baseURL": "https://techtales.ai/v1",
         "apiKey": "{file:~/secrets/opencode-techtales-token}",
       },
       "models": {
         "qwen3.8-flash-next": {
           "name": "Qwen3.8 Flash Next",
-          "attachment": true,
-          "modalities": { "input": ["text", "image"], "output": ["text"] },
-          "tool_call": true,
-          "reasoning": true,
-          "temperature": true,
+          "capabilities": {
+            "tools": true,
+            "temperature": true,
+            "input": ["text", "image"],
+            "output": ["text"],
+            "reasoning": { "supported": true },
+          },
           "limit": { "context": 262144, "output": 64000 },
-          "cost": { "input": 0.15, "output": 0.47, "cache_read": 0.016, "cache_write": 0.2 },
+          "cost": { "input": 0.15, "output": 0.47, "cache": { "read": 0.016, "write": 0.2 } },
           // Base (no-variant) requests — OpenChamber's "default" — run medium
           // instead of the gateway's xhigh default.
-          "options": { "reasoningEffort": "medium" },
-          // Gateway supports reasoning_effort: xhigh (default), medium, low.
-          // Explicit variant selections override `options` above.
-          "variants": {
-            "low": { "reasoningEffort": "low" },
-            "medium": { "reasoningEffort": "medium" },
-            "xhigh": { "reasoningEffort": "xhigh" },
-          },
+          "settings": { "reasoningEffort": "medium" },
+          // Gateway accepts reasoning_effort: none | minimal | low | medium |
+          // high | xhigh | max. Explicit variant selections override settings.
+          "variants": [
+            { "id": "none", "settings": { "reasoningEffort": "none" } },
+            { "id": "low", "settings": { "reasoningEffort": "low" } },
+            { "id": "medium", "settings": { "reasoningEffort": "medium" } },
+            { "id": "xhigh", "settings": { "reasoningEffort": "xhigh" } },
+          ],
         },
         // Served by the 3090 Strata lane (qwen4-gsq). Verified live 2026-12-13:
         // tool calls, reasoning_content, vision (solid-color image ID'd),
         // 256K locked ctx.
         "qwen4-35b-a3b-gsq-rco": {
           "name": "Qwen4 35B A3B GSQ-RCO",
-          "attachment": true,
-          "modalities": { "input": ["text", "image"], "output": ["text"] },
-          "tool_call": true,
-          "reasoning": true,
-          "temperature": true,
+          "capabilities": {
+            "tools": true,
+            "temperature": true,
+            "input": ["text", "image"],
+            "output": ["text"],
+            "reasoning": { "supported": true },
+          },
           "limit": { "context": 262144, "output": 32768 },
-          "cost": { "input": 0.24, "output": 1.8, "cache_read": 0.216, "cache_write": 0 },
+          "cost": { "input": 0.24, "output": 1.8, "cache": { "read": 0.216, "write": 0 } },
           // Base (no-variant) requests run high — the model's default tier.
-          "options": { "reasoningEffort": "high" },
+          "settings": { "reasoningEffort": "high" },
           // Gateway accepts reasoning_effort: xhigh | high (default) | low | off.
           // xhigh = max quality, high = everyday, low = fast/minimal thinking,
           // off = no thinking. 'medium' is not a valid value — mapped to high.
-          "variants": {
-            "off": { "reasoningEffort": "off" },
-            "low": { "reasoningEffort": "low" },
-            "medium": { "reasoningEffort": "high" },
-            "high": { "reasoningEffort": "high" },
-            "xhigh": { "reasoningEffort": "xhigh" },
-          },
-        },
-        "qwen3.8-flash-next-low": {
-          "name": "Qwen3.8 Flash Next (low)",
-          "attachment": true,
-          "modalities": { "input": ["text", "image"], "output": ["text"] },
-          "tool_call": true,
-          "reasoning": true,
-          "temperature": true,
-          "limit": { "context": 262144, "output": 64000 },
-          "cost": { "input": 0.15, "output": 0.47, "cache_read": 0.016, "cache_write": 0.2 },
-          // small_model target: same model, low effort.
-          "options": { "reasoningEffort": "low" },
+          "variants": [
+            { "id": "off", "settings": { "reasoningEffort": "off" } },
+            { "id": "low", "settings": { "reasoningEffort": "low" } },
+            { "id": "medium", "settings": { "reasoningEffort": "high" } },
+            { "id": "high", "settings": { "reasoningEffort": "high" } },
+            { "id": "xhigh", "settings": { "reasoningEffort": "xhigh" } },
+          ],
         },
       },
     },
   },
-  "disabled_providers": [
-    "opencode"
+  // Replaces deprecated disabled_providers.
+  "policies": [
+    { "action": "provider.use", "resource": "opencode", "effect": "deny" },
   ],
 }
