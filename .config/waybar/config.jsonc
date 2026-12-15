@@ -5,7 +5,7 @@
     "modules-center": [],
     "modules-right": ["cpu", "memory", "disk", "custom/sep", "network", "custom/notification"]
 }, {
-    "output": "HDMI-A-4",
+    "output": "DP-1",
     "include": ["~/.config/waybar/modules.jsonc"],
     "modules-left": ["custom/appmenu", "hyprland/workspaces", "custom/sep", "hyprland/window"],
     "modules-center": [],
