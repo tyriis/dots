@@ -67,14 +67,17 @@ plugins:
       - name: force
         label: Force install/upgrade
         type: bool
+        required: true
         default: false
       - name: reset
         label: Reset failure count
         type: bool
+        required: true
         default: false
       - name: source
         label: Reconcile source as well
         type: bool
+        required: true
         default: false
     args:
       - -c
@@ -131,6 +134,7 @@ plugins:
       - name: source
         label: Reconcile source as well
         type: bool
+        required: true
         default: false
     args:
       - -c
