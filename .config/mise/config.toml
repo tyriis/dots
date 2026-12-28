@@ -23,8 +23,8 @@ gpg_verify = false
 "aqua:mikefarah/yq" = "4.54.1"
 # https://mise-versions.jdx.dev/tools/jq
 "aqua:jqlang/jq" = "1.8.2"
-# https://mise-versions.jdx.dev/tools/mc
-"aqua:minio/mc" = "RELEASE.2025-08-13T08-35-41Z"
+# https://github.com/pgsty/mc — mcli, the Silo client fork of minio/mc (upstream archived)
+"github:pgsty/mc" = "RELEASE.2026-12-26T00-00-00Z"
 # https://mise-versions.jdx.dev/tools/openbao
 "aqua:openbao/openbao/bao" = "2.6.1"
 # https://mise-versions.jdx.dev/tools/gh
